@@ -10,9 +10,9 @@ vars:
   OPEN_WEBUI_REPO: 'https://github.com/AarhusAI/open-webui.git'
 
   # Versions
-  OPEN_WEBUI_PREV_VERSION: 'v0.11.3'
-  OPEN_WEBUI_VERSION: 'v0.11.4'
-  PROD_OPEN_WEBUI_VERSION: 'v0.11.4-4'
+  OPEN_WEBUI_PREV_VERSION: 'v0.11.4'
+  OPEN_WEBUI_VERSION: 'v0.13.3'
+  PROD_OPEN_WEBUI_VERSION: 'v0.13.3-1'
   TARGET_DIR: 'open-webui'
 
   RAG:
