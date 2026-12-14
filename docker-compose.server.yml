@@ -315,7 +315,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      kreuzberg:
+      xberg:
         condition: service_healthy
       garage:
         condition: service_healthy
@@ -367,10 +367,13 @@ services:
     volumes:
       - .docker/data/postgres:/var/lib/postgresql/data
 
-  kreuzberg:
-    image: goldziher/kreuzberg:4.0.7-core
+  xberg:
+    image: ghcr.io/xberg-io/xberg:1.5.5-core
     command: [ "serve", "-H", "0.0.0.0", "-p", "8000" ]
     restart: unless-stopped
+    environment:
+      # The API has no token. It is reachable only on the internal `app` network.
+      XBERG_ALLOW_UNAUTHENTICATED: "true"
     deploy:
       resources:
         limits:
@@ -576,7 +579,7 @@ services:
     depends_on:
       qdrant:
         condition: service_started
-      kreuzberg:
+      xberg:
         condition: service_started
       gotenberg:
         condition: service_started
@@ -599,13 +602,13 @@ services:
       METRICS_ENABLED: ${INGESTION_METRICS_ENABLED:-true}
       # Extraction
       EXTRACTION_ENGINE: ${EXTRACTION_ENGINE:-auto}
-      KREUZBERG_URL: http://kreuzberg:8000
-      KREUZBERG_CONNECT_TIMEOUT: ${INGESTION_KREUZBERG_CONNECT_TIMEOUT:-5.0}
-      KREUZBERG_READ_TIMEOUT: ${INGESTION_KREUZBERG_READ_TIMEOUT:-60.0}
-      KREUZBERG_TLS_VERIFY: ${INGESTION_KREUZBERG_TLS_VERIFY:-true}
+      XBERG_URL: http://xberg:8000
+      XBERG_CONNECT_TIMEOUT: ${INGESTION_XBERG_CONNECT_TIMEOUT:-5.0}
+      XBERG_READ_TIMEOUT: ${INGESTION_XBERG_READ_TIMEOUT:-60.0}
+      XBERG_TLS_VERIFY: ${INGESTION_XBERG_TLS_VERIFY:-true}
       # Content-based routing (EXTRACTION_ENGINE=auto). The server stack defaults to
-      # kreuzberg, so these only take effect if EXTRACTION_ENGINE is switched to auto.
-      EXTRACTION_ROUTER_DEFAULT: ${INGESTION_EXTRACTION_ROUTER_DEFAULT:-kreuzberg}
+      # xberg, so these only take effect if EXTRACTION_ENGINE is switched to auto.
+      EXTRACTION_ROUTER_DEFAULT: ${INGESTION_EXTRACTION_ROUTER_DEFAULT:-xberg}
       EXTRACTION_ROUTER_DIAGRAM_ENGINE: ${INGESTION_EXTRACTION_ROUTER_DIAGRAM_ENGINE:-hybrid-diagram}
       EXTRACTION_ROUTER_DIAGRAM_PROFILE: ${INGESTION_EXTRACTION_ROUTER_DIAGRAM_PROFILE:-diagram-topology}
       EXTRACTION_ROUTER_MIN_TEXTBOXES: ${INGESTION_EXTRACTION_ROUTER_MIN_TEXTBOXES:-20}

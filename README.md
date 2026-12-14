@@ -20,7 +20,7 @@ files — it runs on GPU servers and Open WebUI reaches it over the network
 | `postgres`              | both   | Open WebUI application database (Postgres 17)                                             |
 | `redis`                 | both   | Websocket manager + cache                                                                 |
 | `qdrant`                | both   | Vector store for RAG (ports 6333/6334)                                                    |
-| `kreuzberg`             | both   | Document text extraction service (port 8000)                                              |
+| `xberg`             | both   | Document text extraction service (port 8000)                                              |
 | `gotenberg`             | both   | Office/HTML → PDF conversion (port 3000)                                                  |
 | `retrieval`             | both   | External RAG retrieval agent (`RAG/retrieval-agent`, port 8000)                           |
 | `ingestion`             | both   | External RAG ingestion service (`RAG/ingestion-service`, port 8000)                       |
@@ -51,7 +51,7 @@ graph TD
     OW --> PG[(postgres)]
     OW --> REDIS[(redis)]
     OW --> QD[(qdrant)]
-    OW --> KRZ[kreuzberg]
+    OW --> KRZ[xberg]
     OW --> GOT[gotenberg]
     OW --> RET[retrieval]
     OW --> ING[ingestion]
