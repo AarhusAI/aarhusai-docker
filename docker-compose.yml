@@ -322,7 +322,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      kreuzberg:
+      xberg:
         condition: service_healthy
       garage:
         condition: service_healthy
@@ -387,17 +387,17 @@ services:
     volumes:
       - ./open-webui:/app
 
-  kreuzberg:
-    image: goldziher/kreuzberg:4.0.7-core
+  xberg:
+    image: ghcr.io/xberg-io/xberg:1.5.5-core
     command: [ "serve", "-H", "0.0.0.0", "-p", "8000" ]
     networks:
       - app
-    ports:
-      - "8000"
     environment:
+      # The API has no token. It is reachable only on the internal `app` network.
+      XBERG_ALLOW_UNAUTHENTICATED: "true"
       # Per-request + extraction tracing. Use `info` (default) for quiet,
       # `debug` for one line per request, `trace` for very chatty internals.
-      RUST_LOG: "kreuzberg=debug,tower_http=debug,axum=info"
+      RUST_LOG: "xberg=debug,tower_http=debug,axum=info"
     healthcheck:
       test: [ "CMD", "curl", "-fsS", "http://127.0.0.1:8000/health" ]
       interval: 30s
@@ -626,7 +626,7 @@ services:
     depends_on:
       qdrant:
         condition: service_started
-      kreuzberg:
+      xberg:
         condition: service_started
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
@@ -647,12 +647,12 @@ services:
       METRICS_ENABLED: ${INGESTION_METRICS_ENABLED:-true}
       # Extraction
       EXTRACTION_ENGINE: ${INGESTION_EXTRACTION_ENGINE:-auto}
-      KREUZBERG_URL: http://kreuzberg:8000
-      KREUZBERG_CONNECT_TIMEOUT: ${INGESTION_KREUZBERG_CONNECT_TIMEOUT:-5.0}
-      KREUZBERG_READ_TIMEOUT: ${INGESTION_KREUZBERG_READ_TIMEOUT:-60.0}
-      KREUZBERG_TLS_VERIFY: ${INGESTION_KREUZBERG_TLS_VERIFY:-true}
+      XBERG_URL: http://xberg:8000
+      XBERG_CONNECT_TIMEOUT: ${INGESTION_XBERG_CONNECT_TIMEOUT:-5.0}
+      XBERG_READ_TIMEOUT: ${INGESTION_XBERG_READ_TIMEOUT:-60.0}
+      XBERG_TLS_VERIFY: ${INGESTION_XBERG_TLS_VERIFY:-true}
       # Content-based routing (EXTRACTION_ENGINE=auto)
-      EXTRACTION_ROUTER_DEFAULT: ${INGESTION_EXTRACTION_ROUTER_DEFAULT:-kreuzberg}
+      EXTRACTION_ROUTER_DEFAULT: ${INGESTION_EXTRACTION_ROUTER_DEFAULT:-xberg}
       EXTRACTION_ROUTER_DIAGRAM_ENGINE: ${INGESTION_EXTRACTION_ROUTER_DIAGRAM_ENGINE:-hybrid-diagram}
       EXTRACTION_ROUTER_DIAGRAM_PROFILE: ${INGESTION_EXTRACTION_ROUTER_DIAGRAM_PROFILE:-diagram-topology}
       EXTRACTION_ROUTER_MIN_TEXTBOXES: ${INGESTION_EXTRACTION_ROUTER_MIN_TEXTBOXES:-20}
